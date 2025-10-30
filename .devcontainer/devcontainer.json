@@ -1,0 +1,21 @@
+{
+  "name": "DevOps Lab Environment",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "settings": {
+    "terminal.integrated.shell.linux": "/bin/bash"
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "hashicorp.terraform",
+        "redhat.ansible",
+        "ms-azuretools.vscode-azurecli",
+        "AmazonWebServices.aws-toolkit-vscode"
+      ]
+    }
+  },
+  "postCreateCommand": "terraform -v && ansible --version && az version && aws --version",
+  "remoteUser": "vscode"
+}
