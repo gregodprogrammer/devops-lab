@@ -1,29 +1,22 @@
-# Base Ubuntu image for Codespaces
-FROM mcr.microsoft.com/devcontainers/base:ubuntu
+# Base image
+FROM mcr.microsoft.com/devcontainers/base:alpine
 
 # Install dependencies
-RUN apt-get update && apt-get install -y \
-    curl wget unzip git software-properties-common gnupg lsb-release python3 python3-pip \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk update && apk add --no-cache \
+    python3 py3-pip ansible git bash curl unzip openssh \
+    azure-cli \
+    aws-cli \
+    git-lfs \
+    terraform
 
-# Install Terraform
-RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor > hashicorp.gpg \
-    && install -o root -g root -m 644 hashicorp.gpg /usr/share/keyrings/hashicorp-archive-keyring.gpg \
-    && echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" \
-    | tee /etc/apt/sources.list.d/hashicorp.list \
-    && apt-get update && apt-get install -y terraform
+# Initialize git-lfs
+RUN git lfs install
 
-# Install Ansible
-RUN apt-get update && apt-get install -y ansible
+# Set up Ansible directory
+WORKDIR /workspace
 
-# Install Azure CLI
-RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash
+# Install useful Python modules
+RUN pip install boto3 botocore azure-identity
 
-# Install AWS CLI v2
-RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
-    && unzip awscliv2.zip \
-    && ./aws/install \
-    && rm -rf aws awscliv2.zip
-
-# Cleanup
-RUN apt-get clean
+# Default shell
+CMD [ "bash" ]
